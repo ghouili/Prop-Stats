@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Révision — Probabilités & Statistiques · iTeam</title>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['\\(','\\)']], displayMath: [['$$','$$']] },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js"></script>
+<style>
+  :root{
+    --bg:#f5f5f7; --surface:#ffffff; --surface-2:#fbfbfd; --elev:#ffffff;
+    --text:#1d1d1f; --muted:#6e6e73; --faint:#86868b;
+    --accent:#0071e3; --accent-soft:#e8f1fd;
+    --good:#34c759; --good-soft:#e7f8ec; --bad:#ff3b30; --bad-soft:#fdeceb;
+    --line:#d2d2d7; --line-soft:#e8e8ed;
+    --shadow:0 4px 20px rgba(0,0,0,.06); --shadow-sm:0 1px 3px rgba(0,0,0,.06);
+    --nav-bg:rgba(245,245,247,.72);
+    --legend-bg:#f5f8fc; --legend-bd:#cfe2f8;
+  }
+  [data-theme="dark"]{
+    --bg:#000000; --surface:#1c1c1e; --surface-2:#161618; --elev:#1c1c1e;
+    --text:#f5f5f7; --muted:#a1a1a6; --faint:#8e8e93;
+    --accent:#0a84ff; --accent-soft:#10243c;
+    --good:#30d158; --good-soft:#10271a; --bad:#ff453a; --bad-soft:#2c1513;
+    --line:#38383a; --line-soft:#2c2c2e;
+    --shadow:0 6px 24px rgba(0,0,0,.5); --shadow-sm:0 1px 3px rgba(0,0,0,.4);
+    --nav-bg:rgba(20,20,22,.72);
+    --legend-bg:#15202b; --legend-bd:#1f3a52;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text','Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.6;-webkit-font-smoothing:antialiased;transition:background .35s ease,color .35s ease}
+  header{padding:46px 20px 30px;text-align:center}
+  header h1{margin:0;font-size:2.1rem;font-weight:700;letter-spacing:-.02em}
+  header p{margin:8px 0 0;color:var(--muted);font-size:1rem;font-weight:400}
+  /* Nav */
+  nav{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px;
+    padding:9px 12px;background:var(--nav-bg);backdrop-filter:saturate(180%) blur(20px);
+    -webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line-soft)}
+  nav button.tab{background:transparent;color:var(--text);border:none;padding:8px 15px;border-radius:980px;
+    cursor:pointer;font-size:.9rem;font-weight:500;transition:.2s;font-family:inherit}
+  nav button.tab:hover{background:var(--line-soft)}
+  nav button.tab.active{background:var(--accent);color:#fff}
+  .theme-toggle{margin-left:6px;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);
+    background:var(--surface);color:var(--text);cursor:pointer;font-size:1.05rem;display:flex;align-items:center;
+    justify-content:center;transition:.2s;box-shadow:var(--shadow-sm)}
+  .theme-toggle:hover{transform:scale(1.06)}
+  main{max-width:880px;margin:0 auto;padding:26px 18px 90px}
+  section{display:none;animation:fade .35s ease}
+  section.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  h2.title{font-size:1.7rem;font-weight:700;letter-spacing:-.02em;margin:6px 0 4px}
+  .sub{color:var(--muted);margin:0 0 18px;font-size:.98rem}
+  h3{font-size:1.25rem;font-weight:650;margin-top:34px;letter-spacing:-.01em}
+  h4{font-size:1.05rem;font-weight:650;margin:0 0 8px;color:var(--text)}
+  .card{background:var(--surface);border:1px solid var(--line-soft);border-radius:18px;padding:22px 24px;margin:16px 0;box-shadow:var(--shadow)}
+  .formula{background:var(--surface-2);border:1px solid var(--line-soft);border-radius:12px;padding:4px 14px;margin:14px 0;overflow-x:auto}
+  /* Legend under each formula — explains the notation */
+  .legend{display:flex;gap:9px;background:var(--legend-bg);border:1px solid var(--legend-bd);border-radius:12px;
+    padding:11px 14px;margin:-2px 0 14px;font-size:.86rem;color:var(--muted);line-height:1.5}
+  .legend .ico{flex:0 0 auto;font-size:1rem;line-height:1.4}
+  .legend b{color:var(--text)}
+  .legend .sym{font-family:'SF Mono',ui-monospace,Menlo,Consolas,monospace;background:var(--surface);
+    border:1px solid var(--line-soft);border-radius:5px;padding:0 5px;color:var(--accent);font-weight:600}
+  table{width:100%;border-collapse:separate;border-spacing:0;margin:14px 0;font-size:.9rem;border:1px solid var(--line-soft);border-radius:12px;overflow:hidden}
+  th,td{border-bottom:1px solid var(--line-soft);border-right:1px solid var(--line-soft);padding:9px 11px;text-align:center}
+  tr:last-child td{border-bottom:none}
+  th:last-child,td:last-child{border-right:none}
+  th{background:var(--surface-2);color:var(--muted);font-weight:600}
+  .tag{display:inline-block;background:var(--accent-soft);color:var(--accent);border-radius:7px;padding:3px 9px;font-size:.8rem;margin:2px 4px 2px 0;font-weight:600}
+  .note{background:var(--accent-soft);border-radius:12px;padding:12px 16px;margin:14px 0;font-size:.92rem}
+  .warn{background:var(--good-soft);border-radius:12px;padding:12px 16px;margin:14px 0;font-size:.92rem}
+  ul{padding-left:22px}li{margin:6px 0}
+  /* Glossary */
+  .gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+  .gitem{background:var(--surface);border:1px solid var(--line-soft);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow-sm)}
+  .gitem .gs{font-family:'SF Mono',ui-monospace,Menlo,Consolas,monospace;font-size:1.15rem;color:var(--accent);font-weight:700;margin-bottom:3px}
+  .gitem .gn{font-weight:650;font-size:.95rem;margin-bottom:2px}
+  .gitem .gd{color:var(--muted);font-size:.86rem}
+  .gcat{grid-column:1/-1;font-weight:700;color:var(--faint);font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;margin:14px 2px 0}
+  /* Flashcards */
+  .deck{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+  .flip{perspective:1100px;height:165px;cursor:pointer}
+  .flip-inner{position:relative;width:100%;height:100%;transition:transform .6s cubic-bezier(.4,.2,.2,1);transform-style:preserve-3d}
+  .flip.flipped .flip-inner{transform:rotateY(180deg)}
+  .flip-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;display:flex;align-items:center;
+    justify-content:center;padding:16px;text-align:center;border:1px solid var(--line-soft);box-shadow:var(--shadow-sm)}
+  .flip-front{background:var(--surface);font-weight:600;color:var(--text)}
+  .flip-back{background:var(--accent);color:#fff;transform:rotateY(180deg);font-size:.9rem;overflow-y:auto}
+  .deck-hint{color:var(--muted);font-size:.9rem;margin-bottom:8px}
+  /* QCM */
+  .scorebar{position:sticky;top:58px;z-index:40;background:var(--surface);border:1px solid var(--line-soft);
+    border-radius:14px;padding:11px 16px;display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;box-shadow:var(--shadow-sm)}
+  .scorebar b{color:var(--accent)}
+  .q{background:var(--surface);border:1px solid var(--line-soft);border-radius:16px;padding:18px 20px;margin:14px 0;box-shadow:var(--shadow-sm)}
+  .qhead{font-weight:600;margin-bottom:12px}
+  .qnum{color:var(--accent);margin-right:6px}
+  .opt{display:block;width:100%;text-align:left;background:var(--surface-2);border:1px solid var(--line-soft);
+    color:var(--text);padding:11px 14px;border-radius:11px;margin:7px 0;cursor:pointer;transition:.15s;font-size:.92rem;font-family:inherit}
+  .opt:hover{border-color:var(--accent)}
+  .opt.correct{background:var(--good-soft);border-color:var(--good);color:var(--text)}
+  .opt.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--text)}
+  .opt.disabled{cursor:default}
+  .explain{display:none;margin-top:11px;padding:11px 15px;background:var(--accent-soft);border-radius:11px;font-size:.9rem}
+  .explain.show{display:block}
+  .badge{font-size:.72rem;padding:3px 9px;border-radius:7px;margin-left:8px;font-weight:600}
+  .badge.c1{background:var(--accent-soft);color:var(--accent)}
+  .badge.c2{background:var(--good-soft);color:var(--good)}
+  .reset{background:var(--accent);color:#fff;border:none;padding:9px 17px;border-radius:980px;cursor:pointer;font-weight:600;font-family:inherit;font-size:.88rem}
+  /* Exercices */
+  details{background:var(--surface);border:1px solid var(--line-soft);border-radius:16px;padding:6px 20px;margin:14px 0;box-shadow:var(--shadow-sm)}
+  summary{cursor:pointer;font-weight:600;color:var(--text);padding:12px 0;font-size:1.02rem;list-style:none}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:"›";color:var(--accent);font-weight:700;margin-right:10px;display:inline-block;transition:transform .2s}
+  details[open] summary::before{transform:rotate(90deg)}
+  .sol{border-top:1px solid var(--line-soft);margin-top:8px;padding-top:12px}
+  .step{margin:9px 0}
+  code.ans{background:var(--good-soft);color:var(--text);padding:2px 9px;border-radius:7px;font-weight:700;border:1px solid var(--good)}
+  footer{text-align:center;color:var(--faint);font-size:.82rem;padding:24px}
+  /* ---------- Responsive (tablettes / téléphones) ---------- */
+  @media (max-width:600px){
+    header{padding:30px 16px 22px}
+    header h1{font-size:1.6rem}
+    header p{font-size:.85rem}
+    main{padding:20px 14px 80px}
+    .card{padding:18px 16px;border-radius:16px}
+    h2.title{font-size:1.4rem}
+    h3{font-size:1.1rem}
+    /* tableaux : défilement horizontal au lieu de déborder */
+    table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;white-space:nowrap}
+    .scorebar{position:static;flex-wrap:wrap;gap:8px;font-size:.85rem}
+    .deck{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+    .gloss{grid-template-columns:1fr}
+  }
+  @media (max-width:380px){
+    header h1{font-size:1.4rem;letter-spacing:-.01em}
+    nav{gap:3px;padding:8px 6px}
+    nav button.tab{padding:7px 11px;font-size:.82rem}
+    .theme-toggle{width:34px;height:34px;font-size:.95rem}
+    main{padding:16px 10px 70px}
+    .card{padding:15px 13px}
+    .formula{padding:2px 10px;font-size:.95rem}
+    .legend{font-size:.82rem;padding:10px 12px}
+    .opt{padding:10px 12px;font-size:.88rem}
+    .deck{grid-template-columns:1fr 1fr;gap:10px}
+    .flip{height:150px}
+    h2.title{font-size:1.25rem}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Probabilités &amp; Statistiques</h1>
+  <p>Pack de révision · 1ʳᵉ année Ingénieur · iTeam University · M. Walid HADHRI</p>
+</header>
+
+<nav>
+  <button class="tab active" data-t="resume">Résumé</button>
+  <button class="tab" data-t="notations">Notations</button>
+  <button class="tab" data-t="fiches">Fiches</button>
+  <button class="tab" data-t="qcm">QCM</button>
+  <button class="tab" data-t="exos">Exercices</button>
+  <button class="theme-toggle" id="themeToggle" title="Basculer clair / sombre">🌙</button>
+</nav>
+
+<main>
+
+<!-- ================= RÉSUMÉ ================= -->
+<section id="resume" class="active">
+  <h2 class="title">Résumé du cours</h2>
+  <p class="sub">Sous chaque formule, une légende explique ce que veut dire chaque symbole.</p>
+  <div class="note">Programme : <b>Chapitre 1</b> — Distribution statistique à une dimension · <b>Chapitre 2</b> — Généralités sur les probabilités.</div>
+
+  <h3>📊 Chapitre 1 — Distribution statistique à une dimension</h3>
+
+  <div class="card">
+    <h4>1. Vocabulaire de base</h4>
+    <ul>
+      <li><b>Les statistiques</b> = les données chiffrées. <b>La statistique</b> = la science qui collecte, analyse et interprète ces données.</li>
+      <li><b>Population</b> : l'ensemble des éléments étudiés. <b>Unité (individu)</b> : un élément de cet ensemble.</li>
+      <li><b>Caractère / variable</b> : la propriété observée. <b>Modalité</b> : une valeur possible du caractère. <b>Nomenclature</b> : le nombre de modalités.</li>
+      <li>Les modalités sont <b>incompatibles</b> (une seule par individu) et <b>exhaustives</b> (toutes les possibilités couvertes).</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h4>2. Types de caractères</h4>
+    <table>
+      <tr><th>Caractère</th><th>Sous-type</th><th>Exemples</th></tr>
+      <tr><td rowspan="2"><b>Qualitatif</b><br>(non mesurable)</td><td>Nominal (sans ordre)</td><td>sexe, couleur des yeux</td></tr>
+      <tr><td>Ordinal (avec ordre)</td><td>niveau d'études</td></tr>
+      <tr><td rowspan="2"><b>Quantitatif</b><br>(mesurable)</td><td>Discret (valeurs entières)</td><td>nombre d'enfants</td></tr>
+      <tr><td>Continu (intervalle)</td><td>salaire, âge</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h4>3. Effectifs et fréquences</h4>
+    <div class="formula">$$f_i=\frac{n_i}{N}, \qquad N=\sum_{i=1}^{k} n_i, \qquad \sum_{i=1}^{k} f_i = 1$$</div>
+    <div class="legend"><span class="ico">💡</span><div>
+      <span class="sym">f_i</span> fréquence (proportion) de la modalité \(i\) · <span class="sym">n_i</span> effectif = nombre d'individus ayant la modalité \(i\) · <span class="sym">N</span> effectif total · <span class="sym">k</span> nombre de modalités · <span class="sym">Σ</span> veut dire « <b>somme de</b> » : \(\sum_{i=1}^{k} n_i\) se lit « on additionne tous les \(n_i\), de \(i=1\) jusqu'à \(k\) ». L'indice <span class="sym">i</span> est juste un compteur qui numérote les modalités.
+    </div></div>
+  </div>
+
+  <div class="card">
+    <h4>4. Représentations graphiques</h4>
+    <ul>
+      <li><b>Qualitatif</b> → diagramme en <b>barres</b> ou <b>circulaire</b>. Angle d'un secteur : <span class="tag">\(\theta_i = 360 \times f_i\)</span></li>
+      <li><b>Quantitatif discret</b> → diagramme en <b>bâtons</b>.</li>
+      <li><b>Quantitatif continu</b> → <b>histogramme</b>. Amplitude d'une classe : \(a_i = x_{i+1}-x_i\).</li>
+    </ul>
+    <div class="legend"><span class="ico">💡</span><div>
+      <span class="sym">θ_i</span> (theta) angle du secteur de la modalité \(i\), en degrés · <span class="sym">a_i</span> amplitude = largeur de la classe · <span class="sym">x_i</span> borne inférieure de la classe, <span class="sym">x_{i+1}</span> sa borne supérieure · <span class="sym">[x_i ; x_{i+1}[</span> intervalle fermé à gauche, ouvert à droite (\(x_i\) inclus, \(x_{i+1}\) exclu).
+    </div></div>
+    <div class="warn"><b>Amplitudes inégales :</b> on corrige avant de tracer.
+    <div class="formula">$$d_i=\frac{n_i}{a_i}, \qquad n_i^{c}=\frac{n_i}{a_i}\,a_{ref}, \qquad f_i^{c}=\frac{f_i}{a_i}\,a_{ref}$$</div>
+    <div class="legend"><span class="ico">💡</span><div>
+      <span class="sym">d_i</span> densité = nombre d'individus par unité d'amplitude · <span class="sym">a_ref</span> amplitude de référence (la plus fréquente dans le tableau) · <span class="sym">n_i^c</span> effectif corrigé, <span class="sym">f_i^c</span> fréquence corrigée. L'exposant <span class="sym">c</span> signifie simplement « corrigé ». Ces valeurs servent <b>uniquement</b> à tracer l'histogramme et à trouver la classe modale.
+    </div></div></div>
+  </div>
+
+  <div class="card">
+    <h4>5. Fréquences cumulées</h4>
+    <p>Seulement pour les variables <b>quantitatives</b>.</p>
+    <div class="formula">$$F\nearrow(x)=\text{prop}(X<x), \qquad F\searrow(x)=\text{prop}(X\geq x), \qquad F\nearrow+F\searrow=1$$</div>
+    <div class="legend"><span class="ico">💡</span><div>
+      <span class="sym">F(x)</span> fréquence cumulée : la proportion d'individus jusqu'à la valeur \(x\) · <span class="sym">F↗</span> cumulée <b>croissante</b>, <span class="sym">F↘</span> cumulée <b>décroissante</b> · <span class="sym">prop</span> = « proportion (pourcentage) de » · <span class="sym">X</span> la variable étudiée, <span class="sym">x</span> une valeur donnée · <span class="sym">&lt;</span> « strictement inférieur à », <span class="sym">≥</span> « supérieur ou égal à ». Exemple : \(F\nearrow(4)=0,74\) → 74 % des individus ont une valeur inférieure à 4.
+    </div></div>
+  </div>
+
+  <div class="card">
+    <h4>6. Tendance centrale (position)</h4>
+    <p><b>Mode \(M_o\)</b> : la modalité la plus fréquente (effectif le plus élevé). Pour le continu on parle de <b>classe modale</b> (fréquence — ou fréquence corrigée si amplitudes inégales — la plus élevée).</p>
+    <p><b>Médiane \(M_e\)</b> : la valeur qui coupe la population en deux moitiés égales.</p>
+    <div class="formula">$$F(M_e)=0,5 \qquad\Rightarrow\qquad \frac{M_e - x_i}{x_{i+1}-x_i}=\frac{0,5 - F_i}{F_{i+1}-F_i}\;\;(\text{interpolation})$$</div>
+    <div class="legend"><span class="ico">💡</span><div>
+      <span class="sym">M_o</span> mode, <span class="sym">M_e</span> médiane · <span class="sym">F(M_e)=0,5</span> signifie « la cumulée vaut 50 % » · l'<b>interpolation linéaire</b> sert quand 0,5 tombe à l'intérieur d'une classe \([x_i ; x_{i+1}[\) : on suppose une variation proportionnelle entre \(F_i\) et \(F_{i+1}\) pour trouver \(M_e\). <span class="sym">⇒</span> veut dire « donc / implique ».
+    </div></div>
+    <p><b>Moyenne \(\bar{X}\)</b> :</p>
+    <div class="formula">$$\text{Discret : } \bar{X}=\frac{1}{N}\sum n_i x_i=\sum f_i x_i \qquad \text{Continu : } \bar{X}=\sum f_i c_i,\;\; c_i=\frac{x_i+x_{i+1}}{2}$$</div>
+    <div class="legend"><span class="ico">💡</span><div>
+      <span class="sym">X̄</span> (« X barre ») la moyenne · <span class="sym">x_i</span> les valeurs de la variable · <span class="sym">c_i</span> centre d'une classe = milieu de l'intervalle (on l'utilise dans le cas continu car on n'a pas les valeurs exactes). La moyenne = la somme des valeurs pondérées par leur fréquence.
+    </div></div>
+  </div>
+
+  <div class="card">
+    <h4>7. Dispersion</h4>
+    <div class="formula">$$V(X)=\sum f_i x_i^{2}-\bar{X}^{2}, \qquad \sigma_X=\sqrt{V(X)}, \qquad CV=\frac{\sigma_X}{\bar{X}}$$</div>
+    <div class="legend"><span class="ico">💡</span><div>
+      <span class="sym">V(X)</span> variance : mesure l'étalement des valeurs autour de la moyenne (toujours ≥ 0) · <span class="sym">x_i²</span> la valeur élevée au carré · <span class="sym">σ_X</span> (sigma) écart-type = racine carrée de la variance, dans la même unité que les données · <span class="sym">√</span> racine carrée · <span class="sym">CV</span> coefficient de variation (un nombre sans unité).
+    </div></div>
+    <ul>
+      <li>\(CV \leq 0,3\) → population <b>homogène</b> (valeurs proches).</li>
+      <li>\(CV > 0,3\) → population <b>hétérogène</b> (valeurs dispersées).</li>
+    </ul>
+  </div>
+
+  <h3>🎲 Chapitre 2 — Généralités sur les probabilités</h3>
+
+  <div class="card">
+    <h4>1. Notions de base</h4>
+    <ul>
+      <li><b>Expérience aléatoire</b> : résultat non prévisible (lancer un dé, une pièce).</li>
+      <li><b>Espace fondamental \(\Omega\)</b> : tous les résultats possibles. Dé → \(\Omega=\{1,2,3,4,5,6\}\).</li>
+      <li><b>Événement</b> : une partie de \(\Omega\). Ex : « chiffre pair » \(A=\{2,4,6\}\).</li>
+    </ul>
+    <div class="legend"><span class="ico">💡</span><div>
+      <span class="sym">Ω</span> (oméga) l'univers de tous les résultats possibles · <span class="sym">{ }</span> accolades = un ensemble (liste de résultats) · <span class="sym">∈</span> « appartient à » · <span class="sym">∅</span> ensemble vide (aucun résultat).
+    </div></div>
+  </div>
+
+  <div class="card">
+    <h4>2. Opérations sur les événements</h4>
+    <div class="formula">$$\bar{A}, \qquad A\cup B, \qquad A\cap B, \qquad A\cup\bar{A}=\Omega$$</div>
+    <div class="legend"><span class="ico">💡</span><div>
+      <span class="sym">Ā</span> événement <b>contraire</b> de A (« non A ») : tous les résultats qui ne réalisent pas A · <span class="sym">∪</span> <b>union</b> « A ou B » (au moins l'un des deux) · <span class="sym">∩</span> <b>intersection</b> « A et B » (les deux en même temps) · si <span class="sym">A∩B=∅</span> les événements sont <b>incompatibles</b> (ne peuvent pas se produire ensemble).
+    </div></div>
+  </div>
+
+  <div class="card">
+    <h4>3. Probabilités — règles de base</h4>
+    <div class="formula">$$p(\Omega)=1,\quad p(\varnothing)=0,\quad 0\leq p(A)\leq 1,\quad p(\bar A)=1-p(A)$$</div>
+    <div class="formula">$$p(A)=\frac{\text{nombre de cas favorables}}{\text{nombre de cas possibles}}=\frac{\text{card}(A)}{\text{card}(\Omega)}$$</div>
+    <div class="legend"><span class="ico">💡</span><div>
+      <span class="sym">p(A)</span> probabilité de l'événement A, un nombre entre 0 et 1 (0 = impossible, 1 = certain) · <span class="sym">card(A)</span> le <b>cardinal</b> = le nombre d'éléments de A · cette formule (« probabilité uniforme ») s'applique quand tous les résultats ont la même chance.
+    </div></div>
+  </div>
+
+  <div class="card">
+    <h4>4. Probabilité totale</h4>
+    <div class="formula">$$p(A\cup B)=p(A)+p(B)-p(A\cap B)$$</div>
+    <div class="legend"><span class="ico">💡</span><div>
+      Probabilité que A <b>ou</b> B se produise. On retranche <span class="sym">p(A∩B)</span> pour ne pas compter deux fois la partie commune. Si A et B sont incompatibles, \(p(A\cap B)=0\) et la formule devient \(p(A)+p(B)\).
+    </div></div>
+  </div>
+
+  <div class="card">
+    <h4>5. Indépendance & probabilité conditionnelle</h4>
+    <div class="formula">$$A,B \text{ indép.} \iff p(A\cap B)=p(A)\times p(B)$$</div>
+    <div class="formula">$$p(A\cap B)=p(A)\,p(B/A)=p(B)\,p(A/B) \;\Rightarrow\; p(B/A)=\frac{p(A\cap B)}{p(A)}$$</div>
+    <div class="legend"><span class="ico">💡</span><div>
+      <span class="sym">⇔</span> « équivaut à / si et seulement si » · <b>indépendants</b> = l'un n'influence pas l'autre · <span class="sym">p(B/A)</span> probabilité <b>conditionnelle</b> : « probabilité de B <b>sachant que</b> A est déjà réalisé » (le trait « / » se lit « sachant »). On l'utilise surtout pour les tirages <b>sans remise</b>, où le 1ᵉʳ tirage change le 2ᵉ.
+    </div></div>
+  </div>
+
+  <div class="card">
+    <h4>6. Théorème de Bayes</h4>
+    <div class="formula">$$p(A/B)=\frac{p(A\cap B)}{p(B)}=\frac{p(A)\,p(B/A)}{p(B)}$$</div>
+    <div class="legend"><span class="ico">💡</span><div>
+      Permet d'« inverser » le conditionnement : passer de \(p(B/A)\) à \(p(A/B)\). Au dénominateur, <span class="sym">p(B)</span> se calcule souvent par la probabilité totale : \(p(B)=p(A_1)p(B/A_1)+p(A_2)p(B/A_2)+\dots\) (on additionne tous les chemins menant à B).
+    </div></div>
+  </div>
+</section>
+
+<!-- ================= NOTATIONS ================= -->
+<section id="notations">
+  <h2 class="title">Glossaire des notations</h2>
+  <p class="sub">Toutes les notations utilisées dans le cours, expliquées simplement.</p>
+  <div class="gloss" id="glossList"></div>
+</section>
+
+<!-- ================= FICHES ================= -->
+<section id="fiches">
+  <h2 class="title">Fiches de révision</h2>
+  <p class="deck-hint">Touche une carte pour révéler la réponse.</p>
+  <div class="deck" id="deck"></div>
+</section>
+
+<!-- ================= QCM ================= -->
+<section id="qcm">
+  <h2 class="title">QCM — 45 questions corrigées</h2>
+  <div class="scorebar">
+    <span>Score : <b id="score">0</b> / <span id="answered">0</span> répondues · 45 au total</span>
+    <button class="reset" id="resetQ">Recommencer</button>
+  </div>
+  <div id="qcmList"></div>
+</section>
+
+<!-- ================= EXOS ================= -->
+<section id="exos">
+  <h2 class="title">Exercices type</h2>
+  <p class="deck-hint">Inspirés des Séries 1 &amp; 2. Essaie seul, puis déplie la correction.</p>
+
+  <details>
+    <summary>Exercice 1 — Variable discrète : ménages d'une ville</summary>
+    <div class="sol">
+      <table>
+        <tr><th>Nb de personnes</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6 et +</td></tr>
+        <tr><th>Nb de ménages \(n_i\)</th><td>4000</td><td>2000</td><td>500</td><td>1500</td><td>1500</td><td>500</td></tr>
+      </table>
+      <p>Population, unité, variable et type ? Fréquences, FCC, mode, médiane, moyenne, variance, écart-type, CV ? % de ménages de moins de 2 personnes ?</p>
+      <div class="sol">
+        <p class="step"><b>Population</b> : les ménages · <b>Unité</b> : un ménage · <b>Variable</b> : nombre de personnes → <b>quantitative discrète</b>.</p>
+        <p class="step"><b>Total</b> : \(N=10000\).</p>
+        <table>
+          <tr><th>\(x_i\)</th><th>\(n_i\)</th><th>\(f_i\)</th><th>\(F_i\nearrow\)</th></tr>
+          <tr><td>1</td><td>4000</td><td>0,40</td><td>0</td></tr>
+          <tr><td>2</td><td>2000</td><td>0,20</td><td>0,40</td></tr>
+          <tr><td>3</td><td>500</td><td>0,05</td><td>0,60</td></tr>
+          <tr><td>4</td><td>1500</td><td>0,15</td><td>0,65</td></tr>
+          <tr><td>5</td><td>1500</td><td>0,15</td><td>0,80</td></tr>
+          <tr><td>6+</td><td>500</td><td>0,05</td><td>0,95</td></tr>
+        </table>
+        <p class="step"><b>% de moins de 2 personnes</b> = \(f(1)=\) <code class="ans">40 %</code>.</p>
+        <p class="step"><b>Mode</b> : effectif max 4000 → <code class="ans">Mo = 1</code>.</p>
+        <p class="step"><b>Médiane</b> : 0,5 entre \(F=0,40\) (x=2) et \(F=0,60\) (x=3) ; on retient la valeur de \(F\) juste inférieure → <code class="ans">Me = 2</code>.</p>
+        <p class="step"><b>Moyenne</b> : \(\bar X=0,40(1)+0,20(2)+0,05(3)+0,15(4)+0,15(5)+0,05(6)=\) <code class="ans">2,60</code>.</p>
+        <p class="step"><b>Variance</b> : \(\sum f_i x_i^2=9,60\) ; \(V=9,60-2,60^2=\) <code class="ans">2,84</code> ; \(\sigma=\) <code class="ans">1,69</code>.</p>
+        <p class="step"><b>CV</b> \(=1,69/2,60\approx 0,65>0,3\) → <code class="ans">hétérogène</code>.</p>
+      </div>
+    </div>
+  </details>
+
+  <details>
+    <summary>Exercice 2 — Variable continue : salaires des employés</summary>
+    <div class="sol">
+      <table>
+        <tr><th>Salaire (DT)</th><td>[250;300[</td><td>[300;350[</td><td>[350;400[</td><td>[400;450[</td><td>[450;500[</td></tr>
+        <tr><th>\(n_i\)</th><td>30</td><td>50</td><td>40</td><td>20</td><td>10</td></tr>
+      </table>
+      <p>Mode, moyenne, médiane, variance, écart-type, CV ? (150 employés)</p>
+      <div class="sol">
+        <p class="step">Amplitudes égales (50). Centres \(c_i\) : 275, 325, 375, 425, 475.</p>
+        <table>
+          <tr><th>Classe</th><th>\(n_i\)</th><th>\(f_i\)</th><th>\(c_i\)</th><th>\(F_i\nearrow\)</th></tr>
+          <tr><td>[250;300[</td><td>30</td><td>0,200</td><td>275</td><td>0,200</td></tr>
+          <tr><td>[300;350[</td><td>50</td><td>0,333</td><td>325</td><td>0,533</td></tr>
+          <tr><td>[350;400[</td><td>40</td><td>0,267</td><td>375</td><td>0,800</td></tr>
+          <tr><td>[400;450[</td><td>20</td><td>0,133</td><td>425</td><td>0,933</td></tr>
+          <tr><td>[450;500[</td><td>10</td><td>0,067</td><td>475</td><td>1,000</td></tr>
+        </table>
+        <p class="step"><b>Classe modale</b> : <code class="ans">[300;350[</code>.</p>
+        <p class="step"><b>Moyenne</b> : \(\bar X=52750/150\approx\) <code class="ans">351,67 DT</code>.</p>
+        <p class="step"><b>Médiane</b> : classe \([300;350[\), interpolation \(\frac{M_e-300}{50}=\frac{0,5-0,2}{0,533-0,2}=0,90\Rightarrow M_e=\) <code class="ans">345 DT</code>.</p>
+        <p class="step"><b>Variance</b> \(\approx\) <code class="ans">3289</code> ; \(\sigma\approx\) <code class="ans">57,3 DT</code>.</p>
+        <p class="step"><b>CV</b> \(=57,3/351,67\approx 0,16<0,3\) → <code class="ans">homogène</code>.</p>
+      </div>
+    </div>
+  </details>
+
+  <details>
+    <summary>Exercice 3 — Probabilité totale &amp; Bayes : usine</summary>
+    <div class="sol">
+      <p>Machine A : 60 % de la production (3 % défectueux). Machine B : 40 % (5 % défectueux).</p>
+      <ol><li>p(défectueuse) ?</li><li>p(A | défectueuse) ?</li><li>p(B | défectueuse) ?</li></ol>
+      <div class="sol">
+        <p class="step"><b>1)</b> \(p(D)=0,6(0,03)+0,4(0,05)=0,018+0,020=\) <code class="ans">0,038</code>.</p>
+        <p class="step"><b>2)</b> \(p(A/D)=0,018/0,038\approx\) <code class="ans">0,474</code>.</p>
+        <p class="step"><b>3)</b> \(p(B/D)=0,020/0,038\approx\) <code class="ans">0,526</code> (somme = 1 ✓).</p>
+      </div>
+    </div>
+  </details>
+
+  <details>
+    <summary>Exercice 4 — Tirage sans remise : urne</summary>
+    <div class="sol">
+      <p>Urne : 10 boules (4 rouges, 6 noires). On tire 2 boules successivement, sans remise.</p>
+      <ol><li>p(même couleur) ?</li><li>p(couleurs différentes) ?</li></ol>
+      <div class="sol">
+        <p class="step">\(p(RR)=\frac{4}{10}\cdot\frac{3}{9}=\frac{2}{15}\) ; \(p(NN)=\frac{6}{10}\cdot\frac{5}{9}=\frac{1}{3}\).</p>
+        <p class="step"><b>1)</b> \(p=\frac{2}{15}+\frac{5}{15}=\frac{7}{15}\approx\) <code class="ans">0,467</code>.</p>
+        <p class="step"><b>2)</b> \(p=1-\frac{7}{15}=\frac{8}{15}\approx\) <code class="ans">0,533</code>.</p>
+      </div>
+    </div>
+  </details>
+
+  <details>
+    <summary>Exercice 5 — Indépendance</summary>
+    <div class="sol">
+      <p>\(p(A)=\frac{1}{5}\), \(p(B)=\frac{1}{8}\), \(p(A\cap B)=\frac{1}{40}\).</p>
+      <ol><li>A et B indépendants ?</li><li>p(l'un des deux) ?</li><li>p(ni l'un ni l'autre) ?</li></ol>
+      <div class="sol">
+        <p class="step"><b>1)</b> \(p(A)p(B)=\frac{1}{40}=p(A\cap B)\) → <code class="ans">indépendants</code>.</p>
+        <p class="step"><b>2)</b> \(p(A\cup B)=\frac{8+5-1}{40}=\) <code class="ans">0,30</code>.</p>
+        <p class="step"><b>3)</b> \(\overline{A\cup B}=1-0,30=\) <code class="ans">0,70</code>.</p>
+      </div>
+    </div>
+  </details>
+</section>
+
+</main>
+
+<footer>Pack de révision · Probabilités &amp; Statistiques · iTeam University · vérifie tes calculs avec tes corrections officielles.</footer>
+
+<script>
+/* ---------- Theme (light default) ---------- */
+const root=document.documentElement, tBtn=document.getElementById('themeToggle');
+function setTheme(t){root.setAttribute('data-theme',t);tBtn.textContent=t==='dark'?'☀️':'🌙';try{localStorage.setItem('ps_theme',t)}catch(e){}}
+let saved='light';try{saved=localStorage.getItem('ps_theme')||'light'}catch(e){}
+setTheme(saved);
+tBtn.addEventListener('click',()=>setTheme(root.getAttribute('data-theme')==='dark'?'light':'dark'));
+
+/* ---------- Navigation ---------- */
+document.querySelectorAll('nav button.tab').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('nav button.tab').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
+    b.classList.add('active');
+    document.getElementById(b.dataset.t).classList.add('active');
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+});
+
+/* ---------- Glossary ---------- */
+const gloss=[
+  ["__cat","Statistique — symboles généraux"],
+  ["Σ","Sigma (somme)","« Additionner ». \\(\\sum_{i=1}^{k} n_i\\) = on fait la somme de tous les \\(n_i\\) de i=1 à k."],
+  ["i","Indice","Un compteur qui numérote les modalités (i = 1, 2, …, k)."],
+  ["k","Nombre de modalités","Combien de valeurs/catégories différentes possède le caractère."],
+  ["N","Effectif total","Le nombre total d'individus de la population (N = Σ nᵢ)."],
+  ["nᵢ","Effectif","Nombre d'individus ayant la modalité i."],
+  ["fᵢ","Fréquence","Proportion : fᵢ = nᵢ / N. La somme des fᵢ vaut 1."],
+  ["xᵢ","Valeur / borne","Une valeur de la variable (ou la borne d'une classe)."],
+  ["mᵢ","Modalité","Une valeur ou catégorie possible du caractère."],
+  ["__cat","Statistique — classes & graphiques"],
+  ["aᵢ","Amplitude","Largeur d'une classe : aᵢ = x_{i+1} − xᵢ."],
+  ["[a ; b[","Intervalle","Classe fermée à gauche, ouverte à droite : a est inclus, b exclu."],
+  ["cᵢ","Centre de classe","Milieu d'une classe : cᵢ = (borne inf + borne sup) / 2."],
+  ["a_ref","Amplitude de référence","L'amplitude la plus fréquente, utilisée pour corriger (cas inégaux)."],
+  ["nᵢᶜ / fᵢᶜ","Effectif/fréquence corrigé","Valeurs ajustées (exposant c = « corrigé ») pour tracer l'histogramme à amplitudes inégales."],
+  ["θᵢ","Theta (angle)","Angle d'un secteur du diagramme circulaire : θᵢ = 360 × fᵢ."],
+  ["__cat","Statistique — cumul & indicateurs"],
+  ["F(x)","Fréquence cumulée","Proportion d'individus jusqu'à x. F↗ = prop(X<x), F↘ = prop(X≥x)."],
+  ["prop","Proportion","« Pourcentage / part de » la population."],
+  ["Mo","Mode","La modalité la plus fréquente."],
+  ["Me","Médiane","La valeur qui partage la population en deux : F(Me) = 0,5."],
+  ["X̄","Moyenne","« X barre ». Moyenne = Σ fᵢ xᵢ."],
+  ["V(X)","Variance","Mesure de dispersion : V(X) = Σ fᵢ xᵢ² − X̄² (toujours ≥ 0)."],
+  ["σ","Sigma (écart-type)","Racine carrée de la variance : σ = √V(X). Même unité que les données."],
+  ["CV","Coefficient de variation","CV = σ / X̄ (sans unité). ≤ 0,3 homogène ; > 0,3 hétérogène."],
+  ["√","Racine carrée","√9 = 3 : le nombre qui, au carré, redonne la valeur."],
+  ["__cat","Probabilités — ensembles"],
+  ["Ω","Oméga","L'espace fondamental : tous les résultats possibles d'une expérience."],
+  ["∅","Ensemble vide","Aucun résultat ; événement impossible (p(∅)=0)."],
+  ["{ }","Ensemble","Accolades listant des éléments, ex. {1,2,3}."],
+  ["∈","Appartient à","« est un élément de ». 2 ∈ {2,4,6}."],
+  ["card(A)","Cardinal","Le nombre d'éléments de l'ensemble A."],
+  ["Ā","Contraire","« non A » : tous les résultats qui ne réalisent pas A. p(Ā)=1−p(A)."],
+  ["∪","Union","« A ou B » : au moins l'un des deux se produit."],
+  ["∩","Intersection","« A et B » : les deux se produisent en même temps."],
+  ["__cat","Probabilités — calcul"],
+  ["p(A)","Probabilité","Un nombre entre 0 (impossible) et 1 (certain)."],
+  ["p(A/B)","Conditionnelle","Probabilité de A « sachant que » B est réalisé (le « / » se lit « sachant »)."],
+  ["⇔","Équivalence","« si et seulement si » : les deux propositions sont vraies ensemble."],
+  ["⇒","Implication","« donc / entraîne »."],
+  ["≤  ≥","Comparaisons","« inférieur ou égal » et « supérieur ou égal »."],
+  ["≈","Approximation","« environ égal à » (valeur arrondie)."],
+  ["×","Multiplication","Produit de deux nombres."]
+];
+const gl=document.getElementById('glossList');
+gloss.forEach(g=>{
+  if(g[0]==="__cat"){const c=document.createElement('div');c.className='gcat';c.textContent=g[1];gl.appendChild(c);return;}
+  const d=document.createElement('div');d.className='gitem';
+  d.innerHTML=`<div class="gs">${g[0]}</div><div class="gn">${g[1]}</div><div class="gd">${g[2]}</div>`;
+  gl.appendChild(d);
+});
+
+/* ---------- Flashcards ---------- */
+const cards=[
+  ["Population statistique","Ensemble des individus étudiés (ex : les ménages d'une ville)."],
+  ["Unité statistique","Un élément de la population (un ménage, un étudiant…)."],
+  ["Caractère qualitatif","Non mesurable : nominal (sexe) ou ordinal (niveau d'études)."],
+  ["Caractère quantitatif","Mesurable : discret (entiers) ou continu (intervalle)."],
+  ["Fréquence fᵢ","fᵢ = nᵢ / N. Σ fᵢ = 1."],
+  ["Angle d'un secteur","θᵢ = 360 × fᵢ (diagramme circulaire)."],
+  ["Quel graphique ?","Qualitatif → barres/circulaire · discret → bâtons · continu → histogramme."],
+  ["Amplitude","aᵢ = x_{i+1} − xᵢ (largeur de classe)."],
+  ["Fréquence corrigée","Amplitudes inégales : fᵢᶜ = (fᵢ/aᵢ)·a_ref. Sert à l'histogramme."],
+  ["Cumulée croissante","F↗(x) = prop(X < x). Et F↗ + F↘ = 1."],
+  ["Mode","Modalité la plus fréquente."],
+  ["Classe modale","Continu : classe à fréquence (corrigée si besoin) la plus élevée."],
+  ["Médiane","F(Me) = 0,5. Partage la population en deux."],
+  ["Médiane (continu)","Interpolation : (Me−xᵢ)/(x_{i+1}−xᵢ) = (0,5−Fᵢ)/(F_{i+1}−Fᵢ)."],
+  ["Moyenne discrète","X̄ = Σ fᵢ xᵢ."],
+  ["Moyenne continue","X̄ = Σ fᵢ cᵢ, cᵢ = milieu de classe."],
+  ["Variance","V(X) = Σ fᵢ xᵢ² − X̄² (≥ 0)."],
+  ["Écart-type","σ = √V(X)."],
+  ["Coefficient de variation","CV = σ / X̄. ≤ 0,3 homogène ; > 0,3 hétérogène."],
+  ["Expérience aléatoire","Opération au résultat non prévisible."],
+  ["Espace fondamental Ω","Tous les résultats possibles (dé : {1..6})."],
+  ["Contraire Ā","Résultats qui ne réalisent pas A. p(Ā)=1−p(A)."],
+  ["Incompatibles","A ∩ B = ∅ ⇒ p(A∪B) = p(A)+p(B)."],
+  ["Probabilité uniforme","p(A) = cas favorables / cas possibles."],
+  ["Probabilité totale","p(A∪B) = p(A)+p(B)−p(A∩B)."],
+  ["Indépendance","p(A∩B) = p(A)×p(B)."],
+  ["Conditionnelle","p(A∩B) = p(A)·p(B/A). p(B/A)=p(A∩B)/p(A)."],
+  ["Sans remise","Tirage sans remise ⇒ événements dépendants."],
+  ["Bayes","p(A/B) = p(A)·p(B/A) / p(B)."]
+];
+const deck=document.getElementById('deck');
+cards.forEach(c=>{
+  const d=document.createElement('div');d.className='flip';
+  d.innerHTML=`<div class="flip-inner"><div class="flip-face flip-front">${c[0]}</div><div class="flip-face flip-back">${c[1]}</div></div>`;
+  d.addEventListener('click',()=>d.classList.toggle('flipped'));
+  deck.appendChild(d);
+});
+
+/* ---------- QCM ---------- */
+const Q=[
+  {c:1,q:"La « statistique » (singulier) désigne :",o:["L'ensemble des données chiffrées","La science qui collecte, analyse et interprète les données","Un graphique","Une opinion"],a:1,e:"La statistique = science/méthode. Les « statistiques » (pluriel) = les données chiffrées."},
+  {c:1,q:"L'unité statistique (individu) est :",o:["L'ensemble étudié","L'élément de la population","La moyenne","Une fréquence"],a:1,e:"C'est l'élément de référence de la population."},
+  {c:1,q:"La couleur des yeux est un caractère :",o:["Quantitatif discret","Quantitatif continu","Qualitatif nominal","Qualitatif ordinal"],a:2,e:"Non mesurable et sans ordre → qualitatif nominal."},
+  {c:1,q:"Le niveau d'études est un caractère :",o:["Qualitatif ordinal","Qualitatif nominal","Quantitatif discret","Quantitatif continu"],a:0,e:"Non mesurable mais ordonné → qualitatif ordinal."},
+  {c:1,q:"Le nombre d'enfants par famille est :",o:["Qualitatif","Quantitatif continu","Quantitatif discret","Une modalité"],a:2,e:"Valeurs entières → quantitatif discret."},
+  {c:1,q:"Le salaire annuel est un caractère :",o:["Quantitatif discret","Quantitatif continu","Qualitatif nominal","Qualitatif ordinal"],a:1,e:"Valeurs dans un intervalle → quantitatif continu."},
+  {c:1,q:"La fréquence fᵢ est définie par :",o:["nᵢ × N","nᵢ / N","N / nᵢ","nᵢ − N"],a:1,e:"fᵢ = nᵢ / N (effectif de la modalité / effectif total)."},
+  {c:1,q:"La somme des fréquences Σ fᵢ vaut :",o:["N","0","1","100"],a:2,e:"Σ fᵢ = 1 (ou 100 %)."},
+  {c:1,q:"L'effectif total N est égal à :",o:["Σ nᵢ","Σ fᵢ","max(nᵢ)","nᵢ / k"],a:0,e:"N = Σ nᵢ, la taille de la population."},
+  {c:1,q:"Pour un caractère qualitatif, on utilise :",o:["Un histogramme","Un diagramme en bâtons","Un diagramme en barres ou circulaire","Une courbe cumulative"],a:2,e:"Qualitatif → barres (tuyaux d'orgue) ou circulaire."},
+  {c:1,q:"L'angle d'un secteur circulaire est :",o:["360 × fᵢ","180 × fᵢ","fᵢ / 360","360 / fᵢ"],a:0,e:"θᵢ = 360 × fᵢ."},
+  {c:1,q:"Pour un quantitatif discret, le graphique est :",o:["Un histogramme","Un diagramme en bâtons","Un diagramme circulaire","Un nuage de points"],a:1,e:"Discret → diagramme en bâtons."},
+  {c:1,q:"Pour un quantitatif continu, le graphique est :",o:["Un diagramme en bâtons","Un diagramme en barres","Un histogramme","Un camembert"],a:2,e:"Continu → histogramme (rectangles juxtaposés)."},
+  {c:1,q:"L'amplitude d'une classe [xᵢ ; x_{i+1}[ est :",o:["xᵢ + x_{i+1}","(xᵢ + x_{i+1})/2","x_{i+1} − xᵢ","x_{i+1} × xᵢ"],a:2,e:"aᵢ = x_{i+1} − xᵢ."},
+  {c:1,q:"Avec des amplitudes inégales, pour l'histogramme on utilise :",o:["Les effectifs bruts","La fréquence corrigée","La moyenne","Le mode"],a:1,e:"fᵢᶜ = (fᵢ/aᵢ)×a_ref, sinon la comparaison des surfaces est fausse."},
+  {c:1,q:"La fréquence cumulée croissante est :",o:["prop(X ≥ x)","prop(X < x)","prop(X = x)","1 − fᵢ"],a:1,e:"F↗(x) = prop(X < x)."},
+  {c:1,q:"La relation entre cumulées croissante et décroissante :",o:["F↗ − F↘ = 1","F↗ × F↘ = 1","F↗ + F↘ = 1","F↗ = F↘"],a:2,e:"F↗ + F↘ = 1."},
+  {c:1,q:"Les fréquences cumulées se calculent pour :",o:["Tout caractère","Les qualitatifs seulement","Les quantitatifs seulement","Le mode uniquement"],a:2,e:"Cumul seulement pour les variables quantitatives."},
+  {c:1,q:"Le mode Mo est :",o:["La valeur du milieu","La modalité la plus fréquente","La moyenne des valeurs","La plus grande valeur"],a:1,e:"Mode = modalité à l'effectif/fréquence le plus élevé."},
+  {c:1,q:"Pour des classes à amplitudes égales, la classe modale est :",o:["La classe à fréquence corrigée max","La classe à fréquence la plus élevée","La première classe","La classe médiane"],a:1,e:"Amplitudes égales → classe à fréquence la plus élevée."},
+  {c:1,q:"Pour des classes à amplitudes inégales, la classe modale est :",o:["La classe à fréquence brute max","La classe à fréquence corrigée la plus élevée","La classe centrale","La classe la plus large"],a:1,e:"On compare les fréquences corrigées."},
+  {c:1,q:"La médiane Me vérifie :",o:["F(Me) = 0,25","F(Me) = 0,5","F(Me) = 1","F(Me) = 0"],a:1,e:"F(Me) = 0,5 : partage la population en deux."},
+  {c:1,q:"La médiane se calcule pour :",o:["Les qualitatifs","Les quantitatifs","Le mode","Toutes les variables"],a:1,e:"Médiane seulement pour les variables quantitatives."},
+  {c:1,q:"Dans le continu, si 0,5 n'apparaît pas exactement, on utilise :",o:["L'arrondi","L'interpolation linéaire","La moyenne","La variance"],a:1,e:"Interpolation linéaire dans la classe contenant F = 0,5."},
+  {c:1,q:"La moyenne d'une variable discrète est :",o:["Σ fᵢ xᵢ","Σ xᵢ / k","max(xᵢ)","Σ nᵢ"],a:0,e:"X̄ = Σ fᵢ xᵢ = (1/N) Σ nᵢ xᵢ."},
+  {c:1,q:"Le centre d'une classe cᵢ est :",o:["x_{i+1} − xᵢ","(borne inf + borne sup)/2","xᵢ × x_{i+1}","la fréquence"],a:1,e:"cᵢ = (xᵢ + x_{i+1})/2."},
+  {c:1,q:"La moyenne d'une variable continue utilise :",o:["Les bornes inférieures","Les centres de classes cᵢ","Les amplitudes","Les effectifs cumulés"],a:1,e:"X̄ = Σ fᵢ cᵢ."},
+  {c:1,q:"La variance V(X) est donnée par :",o:["Σ fᵢ xᵢ − X̄","Σ fᵢ xᵢ² − X̄²","√(Σ fᵢ xᵢ)","X̄²"],a:1,e:"V(X) = Σ fᵢ xᵢ² − X̄² (≥ 0)."},
+  {c:1,q:"L'écart-type est :",o:["V(X)²","V(X)/X̄","√V(X)","X̄ − V(X)"],a:2,e:"σ = √V(X)."},
+  {c:1,q:"Le coefficient de variation est :",o:["X̄ / σ","σ / X̄","σ × X̄","σ − X̄"],a:1,e:"CV = σ / X̄."},
+  {c:1,q:"Si CV = 0,15, la population est :",o:["Hétérogène","Homogène","Bimodale","Symétrique"],a:1,e:"CV ≤ 0,3 → homogène."},
+  {c:1,q:"Si CV = 0,65, la population est :",o:["Homogène","Hétérogène","Uniforme","Médiane"],a:1,e:"CV > 0,3 → hétérogène."},
+  {c:1,q:"Le mode peut être déterminé pour :",o:["Les quantitatifs seulement","Les qualitatifs et quantitatifs","La médiane seulement","Rien"],a:1,e:"Le mode existe pour tout caractère, contrairement à la moyenne/médiane."},
+  {c:2,q:"Une expérience aléatoire est :",o:["Au résultat connu d'avance","Dont le résultat n'est pas prévisible","Un calcul de moyenne","Un graphique"],a:1,e:"Résultat non prévisible (dé, pièce…)."},
+  {c:2,q:"L'espace fondamental Ω d'un dé est :",o:["{Pile, Face}","{1,2,3,4,5,6}","{2,4,6}","{0,1}"],a:1,e:"Ω = {1,2,3,4,5,6}."},
+  {c:2,q:"L'événement contraire Ā vérifie :",o:["A ∩ Ā = Ω","A ∪ Ā = Ω","Ā = A","p(Ā) = p(A)"],a:1,e:"A ∪ Ā = Ω et p(Ā) = 1 − p(A)."},
+  {c:2,q:"On a toujours :",o:["p(Ω) = 0","p(∅) = 1","p(Ω) = 1 et p(∅) = 0","p(A) > 1 possible"],a:2,e:"p(Ω)=1, p(∅)=0, 0 ≤ p(A) ≤ 1."},
+  {c:2,q:"La probabilité uniforme de A est :",o:["card(Ω)/card(A)","cas favorables / cas possibles","1 − p(A)","p(A)×p(B)"],a:1,e:"p(A) = cas favorables / cas possibles."},
+  {c:2,q:"Au lancer d'un dé, p(chiffre pair) vaut :",o:["1/6","2/6","3/6","4/6"],a:2,e:"A = {2,4,6} → 3/6 = 1/2."},
+  {c:2,q:"Urne de 14 boules (5 R, 3 J, 6 N). p(R) =",o:["5/14","3/14","6/14","1/3"],a:0,e:"p(R) = 5/14."},
+  {c:2,q:"Le théorème de la probabilité totale :",o:["p(A∪B)=p(A)+p(B)","p(A∪B)=p(A)+p(B)−p(A∩B)","p(A∪B)=p(A)×p(B)","p(A∪B)=p(A)−p(B)"],a:1,e:"p(A∪B) = p(A)+p(B)−p(A∩B)."},
+  {c:2,q:"Si A et B sont incompatibles (A∩B=∅) :",o:["p(A∪B)=p(A)×p(B)","p(A∪B)=p(A)+p(B)","p(A∪B)=1","p(A∩B)=1"],a:1,e:"p(A∩B)=0 donc p(A∪B)=p(A)+p(B)."},
+  {c:2,q:"A et B indépendants si et seulement si :",o:["p(A∩B)=p(A)+p(B)","p(A∩B)=p(A)×p(B)","p(A∪B)=p(A)×p(B)","p(A)=p(B)"],a:1,e:"Indépendance ⇔ p(A∩B) = p(A)×p(B)."},
+  {c:2,q:"La probabilité conditionnelle donne :",o:["p(A∩B)=p(A)×p(B/A)","p(A∩B)=p(A)+p(B/A)","p(A∩B)=p(A)/p(B)","p(A∩B)=p(B)−p(A)"],a:0,e:"p(A∩B) = p(A)·p(B/A) = p(B)·p(A/B)."},
+  {c:2,q:"Un tirage successif SANS remise correspond à :",o:["Des événements indépendants","Des événements dépendants (conditionnelle)","Une probabilité uniforme","Un événement impossible"],a:1,e:"Sans remise, le 1er tirage influence le 2e → conditionnelle."}
+];
+const list=document.getElementById('qcmList');
+let answered=0, score=0;
+function render(){
+  list.innerHTML='';answered=0;score=0;upd();
+  Q.forEach((item,i)=>{
+    const div=document.createElement('div');div.className='q';
+    const badge=item.c===1?'<span class="badge c1">Chap 1</span>':'<span class="badge c2">Chap 2</span>';
+    let html=`<div class="qhead"><span class="qnum">Q${i+1}.</span>${item.q}${badge}</div>`;
+    item.o.forEach((opt,j)=>{ html+=`<button class="opt" data-q="${i}" data-o="${j}">${String.fromCharCode(65+j)}. ${opt}</button>`; });
+    html+=`<div class="explain" id="ex${i}"><b>Explication :</b> ${item.e}</div>`;
+    div.innerHTML=html;list.appendChild(div);
+  });
+  document.querySelectorAll('.opt').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const qi=+btn.dataset.q, oi=+btn.dataset.o, item=Q[qi];
+      const opts=btn.parentElement.querySelectorAll('.opt');
+      if(opts[0].classList.contains('disabled'))return;
+      opts.forEach((b,k)=>{b.classList.add('disabled');if(k===item.a)b.classList.add('correct');});
+      if(oi!==item.a)btn.classList.add('wrong'); else score++;
+      answered++;document.getElementById('ex'+qi).classList.add('show');upd();
+    });
+  });
+}
+function upd(){document.getElementById('score').textContent=score;document.getElementById('answered').textContent=answered;}
+document.getElementById('resetQ').addEventListener('click',render);
+render();
+</script>
+</body>
+</html>
